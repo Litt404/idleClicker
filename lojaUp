@@ -1,0 +1,69 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using System.Collections.Generic;
+using Unity.VisualScripting;
+using System.Runtime.CompilerServices;
+
+
+public class lojaUp : MonoBehaviour
+{
+
+    [Header("Components")]
+    public TMP_Text priceText;
+    public TMP_Text incomeInfoText;
+    public Button button;
+
+    [Header("Generator values")]
+    public int startPrice = 15;
+    public float upgradePriceMultiplier;
+    public float cookiesPerUpgrade = 0.1f;
+
+    [Header("Managers")]
+    public GameManager gameManager;
+
+    int level = 0;
+
+
+    private void Start()
+    {
+        UpdateUI();
+    }
+
+    public void ClickAction()
+    {
+        int prince = CalculatePrice();
+        bool purchaseSuccess = gameManager.PurchaseAction(prince);
+        if (purchaseSuccess)
+        {
+            level++;
+            UpdateUI();
+        }
+    }
+    public void UpdateUI()
+    {
+        priceText.text = CalculatePrice().ToString();
+        incomeInfoText.text = level.ToString() + " x " + (cookiesPerUpgrade) + "/s";
+        //Aqui
+        bool canAfford = gameManager.Cont >= CalculatePrice();
+        button.interactable = canAfford;
+    }
+
+    int CalculatePrice()
+    {
+        int price = Mathf.RoundToInt(startPrice * Mathf.Pow(upgradePriceMultiplier, level));
+        return price;
+    }
+
+    public float CalculateIncomePerSeconde()
+    {
+        return cookiesPerUpgrade * level;
+    }
+
+    //upgrade
+   
+    [SerializeField] TMP_Text contText;
+    public Button buttonUp;
+    public float multi = 2f;
+    public int preco = 100;
+}
