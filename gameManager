@@ -1,0 +1,65 @@
+using System.Collections.Generic;
+using TMPro;
+using Unity.VisualScripting;
+using UnityEngine;
+using UnityEngine.UI;
+
+
+public class GameManager : MonoBehaviour
+{
+    [SerializeField] TMP_Text ContText;
+    [SerializeField] TMP_Text incomeText;
+    [SerializeField] lojaUp[] lojaUp;
+    [SerializeField] int updatesPerSecond = 5;
+
+    [HideInInspector] public float Cont = 0;
+    float nextTimeCheck = 1;
+    float lastIncomeValue = 0;
+
+    private void Start()
+    {
+        UpdateUI();
+    }
+    void Update()
+    {
+        if (nextTimeCheck < Time.timeSinceLevelLoad)
+        {
+            idleCalculate();
+            nextTimeCheck = Time.timeSinceLevelLoad + (1f / updatesPerSecond);
+        }
+    }
+    void idleCalculate()
+    {
+        float sum = 0;
+        foreach (var lojaUpp in lojaUp)
+        {
+            sum += lojaUpp.CalculateIncomePerSeconde();
+            lojaUpp.UpdateUI();
+        }
+        Cont += sum / updatesPerSecond; 
+        lastIncomeValue = sum;
+        UpdateUI();
+    }
+    public void ClickAction()
+    {
+        Cont++; 
+        UpdateUI();
+    }
+
+    public bool PurchaseAction(int cost)
+    {
+        if (Cont >= cost)
+        {
+            Cont -= cost;
+            UpdateUI();
+            return true;
+        }
+        return false;
+    }
+
+    void UpdateUI()
+    {
+        ContText.text = Mathf.RoundToInt(Cont).ToString();
+        incomeText.text = lastIncomeValue.ToString() + "/s";
+    }
+}
